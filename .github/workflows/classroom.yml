@@ -41,8 +41,7 @@ jobs:
         if: failure()
         run: |
           docker compose ps
-          docker compose logs --no-color --tail=100 bonus
-          docker compose logs --no-color --tail=50 flight ticket
+          docker compose logs --no-color --tail=100 postgres
 
       - name: Run API Tests
         env:
