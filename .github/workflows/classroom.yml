@@ -37,6 +37,12 @@ jobs:
       - name: Start services
         run: docker compose up -d --wait
 
+      - name: Show PostgreSQL logs on failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs postgres
+
       - name: Run API Tests
         env:
           AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
