@@ -37,11 +37,12 @@ jobs:
       - name: Start services
         run: docker compose up -d --wait
 
-      - name: Show PostgreSQL logs on failure
+      - name: Show service logs on failure
         if: failure()
         run: |
           docker compose ps
-          docker compose logs postgres
+          docker compose logs --no-color --tail=100 bonus
+          docker compose logs --no-color --tail=50 flight ticket
 
       - name: Run API Tests
         env:
