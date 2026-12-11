@@ -1,0 +1,20 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flight-booking-ingress
+  annotations:
+    gwin.yandex.cloud/groupName: "flight-booking-group"
+    gwin.yandex.cloud/externalIPv4Address: "auto"
+spec:
+  ingressClassName: gwin-default
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port:
+                  number: 8080

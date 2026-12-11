@@ -1,0 +1,22 @@
+
+replicaCount: 1
+
+image:
+  repository: cr.yandex/crpjm1edj98abep2c957/gateway
+  tag: latest
+  pullPolicy: Always
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  annotations:
+    gwin.yandex.cloud/targets.type: "Pod"
+    gwin.yandex.cloud/targets.cidrs: "10.112.128.0/24"
+
+env:
+  FLIGHT_SERVICE_URL: "http://flight:8060"
+  TICKET_SERVICE_URL: "http://ticket:8070"
+  BONUS_SERVICE_URL: "http://bonus:8050"

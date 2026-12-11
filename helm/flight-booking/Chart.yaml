@@ -1,0 +1,7 @@
+
+apiVersion: v2
+name: flight-booking
+description: Universal Helm chart for Flight Booking System services
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

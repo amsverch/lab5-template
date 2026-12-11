@@ -1,0 +1,16 @@
+
+replicaCount: 1
+
+image:
+  repository: cr.yandex/crpjm1edj98abep2c957/bonus
+  tag: latest
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 8050
+  targetPort: 8050
+
+containerPort: 8050
+
+env: {}

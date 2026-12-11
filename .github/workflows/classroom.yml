@@ -1,11 +1,15 @@
+
 name: GitHub Classroom Workflow
+
 on:
   push:
     branches: [ master ]
+
 jobs:
   build:
     name: Autograding
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v3
         with:
@@ -13,15 +17,46 @@ jobs:
 
       - uses: docker/setup-buildx-action@v2
 
-      # TODO build, publish to docker hub, deploy to k8s
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run unit tests
+        run: python -m pytest -q
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start services
+        run: docker compose up -d --wait
 
       - name: Run API Tests
-        uses: matt-ball/newman-action@master
-        with:
-          collection: <variant>/postman/collection.json
-          environment: <variant>/postman/environment.json
-          delayRequest: 100
-          reporters: '[ "cli" ]'
+        env:
+          AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          AUTH0_USERNAME: ${{ secrets.AUTH0_USERNAME }}
+          AUTH0_PASSWORD: ${{ secrets.AUTH0_PASSWORD }}
+        run: |
+          npx --yes newman run v1/postman/collection.json \
+            --environment v1/postman/environment.json \
+            --env-var "serviceUrl=http://localhost:8080" \
+            --env-var "identityProviderUrl=https://dev-o3favcl7wxkn3ark.us.auth0.com" \
+            --env-var "clientId=$AUTH0_CLIENT_ID" \
+            --env-var "clientSecret=$AUTH0_CLIENT_SECRET" \
+            --env-var "username=$AUTH0_USERNAME" \
+            --env-var "password=$AUTH0_PASSWORD" \
+            --reporters cli
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
 
       - uses: education/autograding@v1
         id: autograder
@@ -30,7 +65,7 @@ jobs:
       - name: Github auto grader mark
         uses: Romanow/google-sheet-autograder-marker@v1.0
         with:
-          google_token: ${{secrets.GOOGLE_API_KEY}}
+          google_token: ${{ secrets.GOOGLE_API_KEY }}
           sheet_id: "1xkgjUX6Qmk7rdJG-QPOToav-HWWtthJjnShIKnw3oIY"
           homework_number: 5
           user_column: 'D'

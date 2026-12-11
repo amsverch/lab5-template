@@ -1,0 +1,17 @@
+
+replicaCount: 1
+
+image:
+  repository: cr.yandex/crpjm1edj98abep2c957/flight
+  tag: latest
+  pullPolicy: Always
+
+containerPort: 8060
+
+service:
+  type: ClusterIP
+  port: 8060
+  targetPort: 8060
+
+env:
+  DATABASE_URL: "postgresql+psycopg2://program:test@postgres:5432/flights"
