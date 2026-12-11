@@ -42,8 +42,9 @@ jobs:
         run: |
           docker compose ps
           docker compose logs --no-color --tail=100 postgres
+          docker compose logs --no-color --tail=100 bonus flight ticket
 
-            - name: Diagnose Auth0 authentication
+      - name: Diagnose Auth0 authentication
         env:
           AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
           AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
