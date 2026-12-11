@@ -43,6 +43,25 @@ jobs:
           docker compose ps
           docker compose logs --no-color --tail=100 postgres
 
+            - name: Diagnose Auth0 authentication
+        env:
+          AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          AUTH0_USERNAME: ${{ secrets.AUTH0_USERNAME }}
+          AUTH0_PASSWORD: ${{ secrets.AUTH0_PASSWORD }}
+        run: |
+          RESPONSE=$(curl -sS https://dev-o3favcl7wxkn3ark.us.auth0.com/oauth/token \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "grant_type=password" \
+            --data-urlencode "client_id=$AUTH0_CLIENT_ID" \
+            --data-urlencode "client_secret=$AUTH0_CLIENT_SECRET" \
+            --data-urlencode "username=$AUTH0_USERNAME" \
+            --data-urlencode "password=$AUTH0_PASSWORD" \
+            --data-urlencode "audience=https://flight-booking-api" \
+            --data-urlencode "scope=openid profile email")
+
+          echo "$RESPONSE" | jq '{error, error_description}'
+
       - name: Run API Tests
         env:
           AUTH0_CLIENT_ID: ${{ secrets.AUTH0_CLIENT_ID }}
